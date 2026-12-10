@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#142522">
+    <meta name="description" content="Cartel imprimible con código QR para ayudar a encontrar una mascota perdida.">
+    <title>Cartel de mascota | Carteles vivos</title>
+    <link rel="stylesheet" href="css/estilos.css">
+    <script type="module" src="js/caso.js"></script>
+  </head>
+  <body class="pagina-caso">
+    <header class="cabecera-sitio no-print">
+      <a class="marca" href="index.html">
+        <span class="marca__sello" aria-hidden="true">CV</span>
+        <span>Carteles vivos</span>
+      </a>
+      <p>Ayuda a que vuelva a casa.</p>
+    </header>
+
+    <main class="contenido-principal" id="contenido">
+      <p id="estado-caso" class="estado-caso" role="status" aria-live="polite">Cargando cartel…</p>
+
+      <div id="contenido-caso" class="contenido-caso" hidden>
+        <nav class="acciones-pagina no-print" aria-label="Acciones del cartel">
+          <a class="enlace-volver" href="index.html"><span aria-hidden="true">←</span> Ver otros casos</a>
+          <button class="boton boton--imprimir" id="imprimir-cartel" type="button">
+            <span aria-hidden="true">↗</span> Imprimir cartel
+          </button>
+        </nav>
+
+        <article id="cartel" class="cartel" aria-labelledby="cartel-titulo">
+          <header class="cartel__cabecera">
+            <div class="cartel__marca">
+              <span class="cartel__marca-icono" aria-hidden="true">CV</span>
+              <span>Carteles vivos <span class="cartel__separador" aria-hidden="true">/</span> Manta</span>
+            </div>
+            <p class="cartel__etiqueta">Ayúdanos a encontrarle</p>
+            <h1 id="cartel-titulo" class="cartel__titulo">SE BUSCA</h1>
+          </header>
+
+          <div class="cartel__cuerpo">
+            <figure class="cartel__foto" id="foto-contenedor">
+              <img id="caso-foto" src="" alt="" decoding="async">
+              <figcaption>¿La has visto? Escanea el código y avisa.</figcaption>
+            </figure>
+
+            <div class="cartel__datos">
+              <p class="cartel__sobrelinea">Mascota perdida</p>
+              <h2 class="cartel__nombre" id="caso-nombre"></h2>
+              <p class="cartel__descripcion" id="caso-descripcion" hidden></p>
+
+              <dl class="cartel__detalles">
+                <div class="cartel__detalle" id="zona-fila" data-campo hidden>
+                  <dt>Zona donde se perdió</dt>
+                  <dd id="caso-zona"></dd>
+                </div>
+                <div class="cartel__detalle cartel__detalle--contacto" id="contacto-fila" data-campo hidden>
+                  <dt>Si tienes información, llama</dt>
+                  <dd><a id="caso-contacto" href=""><span id="caso-telefono"></span></a></dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          <footer class="cartel__pie">
+            <div class="cartel__llamado">
+              <p class="cartel__llamado-etiqueta">¿La viste?</p>
+              <h2>Tu aviso puede ayudar a que vuelva a casa.</h2>
+              <p>Escanea el código y dinos dónde la viste. No necesitas crear una cuenta.</p>
+            </div>
+            <div class="cartel__qr">
+              <div class="cartel__qr-marco">
+                <canvas id="qr-canvas" width="220" height="220" role="img" aria-label="Código QR para abrir este aviso">
+                  El código QR abre este aviso para reportar dónde viste a la mascota.
+                </canvas>
+              </div>
+              <p class="cartel__qr-leyenda">Escanea para avisar</p>
+              <p class="cartel__qr-error" id="qr-error" role="status" hidden></p>
+              <a class="cartel__qr-enlace" id="qr-enlace" href="" hidden>Abrir este aviso</a>
+            </div>
+          </footer>
+        </article>
+
+        <section id="avistamientos" class="avistamientos" aria-labelledby="avistamientos-titulo" hidden>
+          <h2 id="avistamientos-titulo">Avistamientos recientes</h2>
+        </section>
+      </div>
+    </main>
+
+    <footer class="pie-sitio no-print">
+      <span class="pie-sitio__punto" aria-hidden="true"></span>
+      Un aviso puede marcar la diferencia.
+    </footer>
+  </body>
+</html>

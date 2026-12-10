@@ -1,4 +1,8 @@
 supabase-builder-day-manta.md
 .vercel/
 .env*
+!.env.example
 .superpowers/
+.mcp.json
+.playwright-mcp/
+.claude/settings.local.json
