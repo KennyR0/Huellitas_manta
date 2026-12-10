@@ -118,9 +118,10 @@ async function cargarCaso() {
   }
 
   try {
-    const [moduloCliente, moduloUtil] = await Promise.all([
+    const [moduloCliente, moduloUtil, moduloAvistamientos] = await Promise.all([
       import("./supabase.js"),
       import("./util.js"),
+      import("./avistamientos.js"),
     ]);
     const { supabase } = moduloCliente;
     const { fotoUrl } = moduloUtil;
@@ -152,6 +153,12 @@ async function cargarCaso() {
     estado.hidden = true;
     contenido.hidden = false;
     await generarCodigoQr();
+    await moduloAvistamientos.iniciarAvistamientos({
+      supabase,
+      casoId,
+      esDueno,
+      alCerrar: mostrarCasoCerrado,
+    });
   } catch {
     mostrarEstado("No pudimos cargar este cartel. Intenta de nuevo más tarde.", "error");
   }

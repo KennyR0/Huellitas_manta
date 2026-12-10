@@ -82,8 +82,32 @@
           </footer>
         </article>
 
-        <section id="avistamientos" class="avistamientos" aria-labelledby="avistamientos-titulo" hidden>
-          <h2 id="avistamientos-titulo">Avistamientos recientes</h2>
+        <section id="avistamientos" class="avistamientos no-print" aria-labelledby="avistamientos-titulo" hidden>
+          <form id="form-avistamiento" class="avistamientos__form" novalidate>
+            <h2>¿La viste? Avisa aquí</h2>
+            <p class="avistamientos__ayuda">No necesitas cuenta. El dueño lo verá al instante.</p>
+            <label>¿Dónde la viste?
+              <input name="lugar" required maxlength="300" autocomplete="off"
+                     placeholder="Calle, barrio o una referencia cercana">
+            </label>
+            <div class="avistamientos__ubicacion">
+              <button id="usar-ubicacion" class="secundario" type="button">📍 Usar mi ubicación</button>
+              <span id="ubicacion-estado" role="status"></span>
+            </div>
+            <p id="msg-avistamiento" class="mensaje" role="status" hidden></p>
+            <button id="enviar-avistamiento" type="submit">Avisar que la vi</button>
+          </form>
+
+          <div class="avistamientos__lista">
+            <h2 id="avistamientos-titulo">Avistamientos <span class="en-vivo" aria-hidden="true">en vivo</span></h2>
+            <p id="sin-avistamientos" class="avistamientos__vacio">Todavía nadie ha avisado. Comparte el cartel.</p>
+            <ol id="lista-avistamientos" reversed></ol>
+          </div>
+
+          <div id="panel-dueno" class="avistamientos__dueno" hidden>
+            <p>¿Ya apareció? Cierra el caso para que el cartel deje de recibir avisos.</p>
+            <button id="marcar-resuelto" class="secundario" type="button">Ya la encontré: marcar como resuelto</button>
+          </div>
         </section>
       </div>
     </main>

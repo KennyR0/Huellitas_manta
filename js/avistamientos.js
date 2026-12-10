@@ -1,0 +1,146 @@
+// "Lo vi aquí": reportar sin cuenta y ver los avistamientos llegar en vivo.
+import { haceCuanto, mostrarMensaje } from './util.js';
+
+const $ = (id) => document.getElementById(id);
+const lista = $('lista-avistamientos');
+const vacio = $('sin-avistamientos');
+const vistos = new Set(); // ids ya pintados: la carga inicial y Realtime pueden traer el mismo
+
+let alPintar = () => {};
+/** Permite que otros módulos (p. ej. el mapa) reaccionen a cada avistamiento. */
+export function onAvistamiento(fn) { alPintar = fn; }
+
+/** Añade un avistamiento arriba de la lista (sin duplicar). */
+export function pintarAvistamiento(a) {
+  if (vistos.has(a.id)) return;
+  vistos.add(a.id);
+  vacio.hidden = true;
+
+  const li = document.createElement('li');
+  li.className = 'avistamiento';
+  const lugar = document.createElement('strong');
+  lugar.textContent = a.lugar;
+  const meta = document.createElement('span');
+  meta.className = 'avistamiento__meta';
+  const cuando = document.createElement('time');
+  cuando.dateTime = a.created_at;
+  cuando.textContent = haceCuanto(a.created_at);
+  meta.append(cuando);
+  if (a.lat != null && a.lng != null) {
+    const mapa = document.createElement('a');
+    mapa.href = `https://www.openstreetmap.org/?mlat=${a.lat}&mlon=${a.lng}#map=18/${a.lat}/${a.lng}`;
+    mapa.target = '_blank';
+    mapa.rel = 'noopener';
+    mapa.textContent = 'ver en el mapa';
+    meta.append(' · ', mapa);
+  }
+  li.append(lugar, meta);
+
+  // Mantener el orden por fecha aunque lleguen desordenados.
+  const t = Date.parse(a.created_at);
+  const siguiente = [...lista.children].find((el) => Date.parse(el.querySelector('time').dateTime) < t);
+  lista.insertBefore(li, siguiente ?? null);
+  alPintar(a);
+}
+
+function refrescarTiempos() {
+  lista.querySelectorAll('time').forEach((t) => { t.textContent = haceCuanto(t.dateTime); });
+}
+
+/** Arranca todo lo de la sección de avistamientos para un caso abierto. */
+export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar }) {
+  $('avistamientos').hidden = false;
+
+  // --- Lista + tiempo real ---
+  supabase
+    .channel(`avistamientos-${casoId}`)
+    .on('postgres_changes',
+      { event: 'INSERT', schema: 'public', table: 'avistamientos', filter: `caso_id=eq.${casoId}` },
+      (cambio) => pintarAvistamiento(cambio.new))
+    .subscribe();
+
+  const { data, error } = await supabase
+    .from('avistamientos')
+    .select('id, lugar, lat, lng, created_at')
+    .eq('caso_id', casoId)
+    .order('created_at', { ascending: false })
+    .limit(100);
+  if (!error) data.forEach(pintarAvistamiento);
+  setInterval(refrescarTiempos, 60_000);
+
+  // --- Formulario ---
+  const form = $('form-avistamiento');
+  const msg = $('msg-avistamiento');
+  const estadoUbicacion = $('ubicacion-estado');
+  const btnUbicacion = $('usar-ubicacion');
+  const btnEnviar = $('enviar-avistamiento');
+  let coords = null;
+
+  btnUbicacion.addEventListener('click', () => {
+    if (!('geolocation' in navigator)) {
+      estadoUbicacion.textContent = 'Tu navegador no permite compartir ubicación; escribe el lugar.';
+      return;
+    }
+    btnUbicacion.disabled = true;
+    estadoUbicacion.textContent = 'Buscando tu ubicación…';
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        estadoUbicacion.textContent = `✓ Ubicación agregada (±${Math.round(pos.coords.accuracy)} m)`;
+        btnUbicacion.disabled = false;
+      },
+      () => {
+        coords = null;
+        estadoUbicacion.textContent = 'No pudimos obtener tu ubicación; escribe el lugar.';
+        btnUbicacion.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+    );
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const lugar = form.lugar.value.trim();
+    if (!lugar) {
+      mostrarMensaje(msg, 'Escribe dónde la viste.', 'error');
+      form.lugar.focus();
+      return;
+    }
+    btnEnviar.disabled = true;
+    mostrarMensaje(msg, '');
+    // Sin .select(): no hace falta la fila de vuelta (llega por Realtime).
+    const { error: err } = await supabase
+      .from('avistamientos')
+      .insert({ caso_id: casoId, lugar, lat: coords?.lat ?? null, lng: coords?.lng ?? null });
+    btnEnviar.disabled = false;
+    if (err) {
+      mostrarMensaje(msg, err.code === '42501'
+        ? 'Este caso ya fue cerrado. Gracias por ayudar.'
+        : 'No se pudo enviar el aviso. Revisa tu conexión e inténtalo de nuevo.', 'error');
+      return;
+    }
+    form.reset();
+    coords = null;
+    estadoUbicacion.textContent = '';
+    mostrarMensaje(msg, '¡Gracias! Avisamos a quien publicó el caso.', 'ok');
+  });
+
+  // --- Dueño: marcar como resuelto ---
+  if (esDueno) {
+    $('panel-dueno').hidden = false;
+    $('marcar-resuelto').addEventListener('click', async (e) => {
+      if (!confirm('¿Marcar el caso como resuelto? El cartel dejará de recibir avisos.')) return;
+      e.currentTarget.disabled = true;
+      const { error: err } = await supabase
+        .from('casos')
+        .update({ estado: 'resuelto' })
+        .eq('id', casoId);
+      if (err) {
+        e.currentTarget.disabled = false;
+        alert('No se pudo cerrar el caso. Inténtalo de nuevo.');
+        return;
+      }
+      alCerrar();
+    });
+  }
+}
