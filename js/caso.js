@@ -82,7 +82,7 @@ function renderizarCaso(fila, fotoUrl) {
     cartel.classList.add("sin-foto");
   }
 
-  document.title = `${nombre} | Carteles vivos`;
+  document.title = `${nombre} | Huellitas Manta`;
 }
 
 async function generarCodigoQr() {

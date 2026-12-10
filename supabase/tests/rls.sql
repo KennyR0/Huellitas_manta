@@ -1,4 +1,4 @@
--- Pruebas de reglas (RLS, permisos y restricciones) de Carteles vivos.
+-- Pruebas de reglas (RLS, permisos y restricciones) de Huellitas Manta.
 -- Se ejecutan con execute_sql. Todo ocurre dentro de una transacción que se
 -- deshace al final: no deja datos. Si algo falla, lanza 'FALLA: <nombre>'.
 
