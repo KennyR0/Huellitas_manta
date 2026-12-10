@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#203b32">
+    <title>Carteles vivos · Mascotas perdidas en Manta</title>
+    <meta name="description" content="Imprime un cartel con QR para tu mascota perdida. Quien la vea escanea el código y te avisa al instante, sin crear cuenta.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="css/estilos.css">
+    <script type="module" src="js/index.js"></script>
+  </head>
+  <body class="pagina-inicio">
+    <header class="cabecera-sitio">
+      <a class="marca" href="index.html">
+        <span class="marca__sello" aria-hidden="true">CV</span>
+        <span>Carteles vivos</span>
+      </a>
+      <a class="boton" href="publicar.html">Publicar una mascota</a>
+    </header>
+
+    <main class="contenido-principal">
+      <section class="portada">
+        <p class="portada__etiqueta">Mascotas perdidas · Manta</p>
+        <h1>El cartel del poste ahora <span>te avisa</span>.</h1>
+        <p class="portada__texto">
+          Imprime un cartel con código QR. Quien vea a tu mascota lo escanea y te dice dónde la vio,
+          sin crear cuenta. Tú recibes cada aviso al instante.
+        </p>
+        <ol class="pasos">
+          <li><strong>Publica</strong> su foto, la zona y tu teléfono.</li>
+          <li><strong>Imprime</strong> el cartel o compártelo en WhatsApp.</li>
+          <li><strong>Recibe avisos</strong> en vivo de quien la vea.</li>
+        </ol>
+        <a class="boton boton--grande" href="publicar.html">Publicar una mascota perdida</a>
+      </section>
+
+      <section class="buscadas" aria-labelledby="buscadas-titulo">
+        <h2 id="buscadas-titulo">Se buscan</h2>
+        <p id="estado-lista" class="buscadas__estado" role="status">Cargando…</p>
+        <ul id="lista-casos" class="tarjetas"></ul>
+      </section>
+    </main>
+
+    <footer class="pie-sitio">
+      <span class="pie-sitio__punto" aria-hidden="true"></span>
+      Un aviso puede marcar la diferencia.
+    </footer>
+  </body>
+</html>
