@@ -13,38 +13,17 @@ insert into auth.users (id, instance_id, aud, role, email, created_at, updated_a
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
 
-insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path)
-  values ('mascota', 'PRUEBA mascota', 'Centro', '0999999999', 'a/m.jpg');
-insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path, numero_denuncia)
-  values ('persona', 'PRUEBA persona', 'Centro', '0999999999', 'a/p.jpg', 'DEN-123');
-insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path)
-  values ('mascota', 'PRUEBA resuelto', 'Centro', '0999999999', 'a/r.jpg');
-insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path)
-  values ('mascota', 'PRUEBA vencido', 'Centro', '0999999999', 'a/v.jpg');
-
-do $$ begin
-  begin
-    insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path)
-      values ('persona', 'PRUEBA sin denuncia', 'Centro', '0999999999', 'a/x.jpg');
-    raise exception 'FALLA: persona_sin_denuncia_rechazada (null)';
-  exception when check_violation then null;
-  end;
-  begin
-    insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path, numero_denuncia)
-      values ('persona', 'PRUEBA denuncia vacia', 'Centro', '0999999999', 'a/x.jpg', '   ');
-    raise exception 'FALLA: persona_sin_denuncia_rechazada (vacio)';
-  exception when check_violation then null;
-  end;
-end $$;
+insert into public.casos (nombre, zona, contacto_telefono, foto_path)
+  values ('PRUEBA abierto', 'Centro', '0999999999', 'a/m.jpg');
+insert into public.casos (nombre, zona, contacto_telefono, foto_path)
+  values ('PRUEBA resuelto', 'Centro', '0999999999', 'a/r.jpg');
+insert into public.casos (nombre, zona, contacto_telefono, foto_path)
+  values ('PRUEBA vencido', 'Centro', '0999999999', 'a/v.jpg');
 
 do $$ declare d interval; begin
-  select expira_en - now() into d from public.casos where nombre = 'PRUEBA persona';
-  if d is null or abs(extract(epoch from d - interval '30 days')) > 60 then
-    raise exception 'FALLA: expira_segun_tipo (persona: %)', d;
-  end if;
-  select expira_en - now() into d from public.casos where nombre = 'PRUEBA mascota';
+  select expira_en - now() into d from public.casos where nombre = 'PRUEBA abierto';
   if d is null or abs(extract(epoch from d - interval '60 days')) > 60 then
-    raise exception 'FALLA: expira_segun_tipo (mascota: %)', d;
+    raise exception 'FALLA: expira_a_los_60_dias (%)', d;
   end if;
 end $$;
 
@@ -57,8 +36,7 @@ end $$;
 -- ===== Como postgres: guardar los IDs y vencer un caso =====
 reset role;
 update public.casos set expira_en = now() - interval '1 day' where nombre = 'PRUEBA vencido';
-select set_config('prueba.mascota',  (select id::text from public.casos where nombre = 'PRUEBA mascota'),  true);
-select set_config('prueba.persona',  (select id::text from public.casos where nombre = 'PRUEBA persona'),  true);
+select set_config('prueba.abierto',  (select id::text from public.casos where nombre = 'PRUEBA abierto'),  true);
 select set_config('prueba.resuelto', (select id::text from public.casos where nombre = 'PRUEBA resuelto'), true);
 select set_config('prueba.vencido',  (select id::text from public.casos where nombre = 'PRUEBA vencido'),  true);
 
@@ -67,14 +45,11 @@ set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
 
 do $$ declare n int; begin
-  insert into public.avistamientos (caso_id, lugar) values (current_setting('prueba.mascota')::uuid, 'Malecón');
-  insert into public.avistamientos (caso_id, lugar, lat, lng) values (current_setting('prueba.persona')::uuid, 'Av. 24', -0.95, -80.73);
+  insert into public.avistamientos (caso_id, lugar, lat, lng)
+    values (current_setting('prueba.abierto')::uuid, 'Malecón', -0.95, -80.73);
 
-  select count(*) into n from public.avistamientos where caso_id = current_setting('prueba.mascota')::uuid;
-  if n <> 1 then raise exception 'FALLA: anon_lee_avistamientos_mascota (%)', n; end if;
-
-  select count(*) into n from public.avistamientos where caso_id = current_setting('prueba.persona')::uuid;
-  if n <> 0 then raise exception 'FALLA: anon_no_lee_avistamientos_persona (%)', n; end if;
+  select count(*) into n from public.avistamientos where caso_id = current_setting('prueba.abierto')::uuid;
+  if n <> 1 then raise exception 'FALLA: anon_lee_avistamientos (%)', n; end if;
 
   begin
     insert into public.avistamientos (caso_id, lugar) values (current_setting('prueba.resuelto')::uuid, 'Tarqui');
@@ -91,8 +66,8 @@ do $$ declare n int; begin
   end;
 
   begin
-    insert into public.casos (tipo, nombre, zona, contacto_telefono, foto_path)
-      values ('mascota', 'PRUEBA anon', 'Centro', '0999999999', 'x.jpg');
+    insert into public.casos (nombre, zona, contacto_telefono, foto_path)
+      values ('PRUEBA anon', 'Centro', '0999999999', 'x.jpg');
     raise exception 'FALLA: anon_no_crea_caso';
   exception when insufficient_privilege then null;
   end;
@@ -104,10 +79,7 @@ set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"bbbbbbbb-bbbb-bbbb-bbbb-bbbbbbbbbbbb","role":"authenticated"}', true);
 
 do $$ declare n int; begin
-  select count(*) into n from public.avistamientos where caso_id = current_setting('prueba.persona')::uuid;
-  if n <> 0 then raise exception 'FALLA: otro_usuario_no_lee_avistamientos_persona (%)', n; end if;
-
-  update public.casos set estado = 'resuelto' where id = current_setting('prueba.persona')::uuid;
+  update public.casos set estado = 'resuelto' where id = current_setting('prueba.abierto')::uuid;
   get diagnostics n = row_count;
   if n <> 0 then raise exception 'FALLA: otro_usuario_no_resuelve (filas: %)', n; end if;
 end $$;
@@ -116,17 +88,14 @@ end $$;
 select set_config('request.jwt.claims', '{"sub":"aaaaaaaa-aaaa-aaaa-aaaa-aaaaaaaaaaaa","role":"authenticated"}', true);
 
 do $$ declare n int; begin
-  select count(*) into n from public.avistamientos where caso_id = current_setting('prueba.persona')::uuid;
-  if n <> 1 then raise exception 'FALLA: dueno_lee_avistamientos_persona (%)', n; end if;
-
   begin
-    delete from public.avistamientos where caso_id = current_setting('prueba.persona')::uuid;
+    delete from public.avistamientos where caso_id = current_setting('prueba.abierto')::uuid;
     raise exception 'FALLA: nadie_borra_avistamientos';
   exception when insufficient_privilege then null;
   end;
 
   begin
-    update public.casos set expira_en = now() + interval '10 years' where id = current_setting('prueba.persona')::uuid;
+    update public.casos set expira_en = now() + interval '10 years' where id = current_setting('prueba.abierto')::uuid;
     raise exception 'FALLA: dueno_no_extiende_expira_en';
   exception when insufficient_privilege then null;
   end;

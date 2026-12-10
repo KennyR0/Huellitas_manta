@@ -2,46 +2,43 @@
 
 Fecha: 2026-12-10 · Supabase Builder Day Manta (90 minutos, individual)
 
+> **Cambio de alcance (2026-12-10, decisión del usuario):** la app es **solo para mascotas perdidas**. Se quitaron los casos de personas desaparecidas y todo lo asociado (tipo de caso, número de denuncia, avistamientos privados, ECU 911). Migración: `supabase/migrations/20261210000002_solo_mascotas.sql`.
+
 ## Intención
 
-En Manta, cuando se pierde una mascota o desaparece una persona, la gente busca con **carteles en postes y mensajes en grupos de WhatsApp**, no con apps. Las apps de "mascotas perdidas" que ya existen son tablones de anuncios: publicas y esperas.
+En Manta, cuando se pierde una mascota, la gente busca con **carteles en postes y mensajes en grupos de WhatsApp**, no con apps. Las apps de "mascotas perdidas" que ya existen son tablones de anuncios: publicas y esperas.
 
-Esta app no reemplaza el cartel, lo potencia. Cada caso genera un **cartel imprimible con un QR**. Quien ve el cartel en la calle escanea el QR y, sin crear cuenta, marca "lo vi aquí". El dueño o la familia recibe esos avistamientos **en tiempo real**. El cartel deja de ser papel y se convierte en un sensor.
+Esta app no reemplaza el cartel, lo potencia. Cada mascota publicada genera un **cartel imprimible con un QR**. Quien ve el cartel en la calle escanea el QR y, sin crear cuenta, marca "lo vi aquí". El dueño recibe esos avistamientos **en tiempo real**. El cartel deja de ser papel y se convierte en un sensor.
 
 ## Objetivos
 
-- Publicar un caso (mascota o persona) con foto, nombre, descripción, zona y teléfono de contacto.
+- Publicar una mascota con foto, nombre, descripción, zona y teléfono de contacto.
 - Página-cartel por caso con foto grande, "SE BUSCA", teléfono y un QR a esa misma página. Al imprimir, sale solo el cartel.
 - "Lo vi aquí" sin cuenta: lugar en texto y, opcionalmente, la ubicación del teléfono.
-- Avistamientos en tiempo real para quien publicó el caso.
+- Avistamientos en tiempo real.
 - Usar de verdad Database, Auth, Storage y Realtime de Supabase.
 - Demo de pitch: un juez escanea el QR y su avistamiento aparece al instante en pantalla.
 
-## Protecciones para personas desaparecidas (obligatorias)
+## Reglas del caso
 
-Una persona reportada puede estar huyendo de alguien. Un rastro público de ubicaciones podría ponerla en peligro. Por eso:
-
-1. **Avistamientos privados.** En casos de persona, solo quien publicó el caso puede leer los avistamientos. Esto se aplica con RLS en la base de datos, no solo ocultándolos en la interfaz.
-2. **Sin mapa ni lista pública.** El cartel público de una persona muestra la foto y el botón "La vi", pero ninguna ubicación ni avistamiento.
-3. **Número de denuncia obligatorio** para publicar una persona (lo exige una restricción en la base de datos), y **ECU 911** visible en cada cartel de persona.
-4. **Caducidad.** Cada caso tiene `expira_en`: 30 días para personas y 60 para mascotas (decisión mía). La familia puede marcarlo como resuelto antes. Los casos vencidos o resueltos dejan de mostrarse.
-5. **Publicar requiere cuenta.** Reportar un avistamiento nunca la requiere.
+- **Caducidad:** cada caso cierra solo a los 60 días (decisión de Claude). El dueño puede marcarlo como resuelto antes. Los casos vencidos o resueltos dejan de mostrarse y no aceptan avistamientos.
+- **Publicar requiere cuenta.** Reportar un avistamiento nunca la requiere.
 
 ## Fuera de alcance (non-goals)
 
-- Moderación, verificación de denuncias contra la policía, notificaciones por correo o SMS.
+- Personas desaparecidas.
+- Moderación, notificaciones por correo o SMS.
 - Comparar fotos con IA.
 - Editar o borrar avistamientos.
 
 ## Anti-objetivos (fracaso aunque funcione)
 
-- Que alguien sin cuenta, o con otra cuenta, pueda leer los avistamientos de una persona.
-- Que la app parezca un sustituto de la denuncia policial.
+- Que alguien pueda cerrar, alargar o editar un caso ajeno.
 - Una demo que dependa de que llegue un correo de confirmación.
 
 ## Restricciones
 
-- 90 minutos en total. Entregar hacia el minuto 50–55 con el núcleo funcionando (la entrada vale cero votos hasta enviarla), y seguir mejorando después.
+- 90 minutos en total. Entregar hacia el minuto 45–50 con el núcleo funcionando (la entrada vale cero votos hasta enviarla), y seguir mejorando después.
 - Repositorio de GitHub público con commits de hoy, uno por función.
 - URL pública (Vercel), no localhost.
 - La guía `supabase-builder-day-manta.md` no se sube al repositorio.
@@ -61,13 +58,11 @@ Elegido el primero por tiempo. Lo eligió Claude; el usuario delegó cómo const
 
 **`casos`**
 - `id` uuid, PK
-- `tipo`: `'mascota'` o `'persona'`
 - `nombre`, `descripcion`, `zona`, `contacto_telefono`: texto
 - `foto_path`: texto (ruta en Storage)
-- `numero_denuncia`: texto; obligatorio si `tipo = 'persona'` (restricción `check`)
 - `owner_id`: uuid → `auth.users`, valor por defecto `auth.uid()`
 - `estado`: `'activo'` o `'resuelto'`
-- `expira_en`: timestamptz; un trigger lo fija según el tipo
+- `expira_en`: timestamptz, por defecto `now() + 60 days`
 - `created_at`
 
 **`avistamientos`**
@@ -75,6 +70,8 @@ Elegido el primero por tiempo. Lo eligió Claude; el usuario delegó cómo const
 - `lugar`: texto, obligatorio
 - `lat`, `lng`: opcionales
 - `created_at`
+
+**Privilegios por columna:** el cliente solo puede insertar los campos de contenido y actualizar `estado`. `owner_id` y `expira_en` los pone el servidor. Nadie tiene `delete`.
 
 **RLS en `casos`**
 - Leer: cualquiera, si el caso está activo y no ha vencido; el dueño, siempre.
@@ -84,35 +81,31 @@ Elegido el primero por tiempo. Lo eligió Claude; el usuario delegó cómo const
 
 **RLS en `avistamientos`**
 - Crear: cualquiera (incluso sin sesión), si el caso está activo y no ha vencido.
-- Leer: cualquiera si el caso es de mascota; solo el dueño si es de persona.
+- Leer: cualquiera que pueda ver el caso.
 - Actualizar y borrar: nadie.
 
-**Storage:** bucket público `fotos`. Leer es público; subir requiere sesión.
+**Storage:** bucket público `fotos`. Leer es público; subir requiere sesión y solo dentro de la carpeta `<uid>/`.
 
-**Realtime:** activado en `avistamientos`. Realtime respeta RLS, así que la suscripción del dueño de un caso de persona funciona y nadie más recibe esos eventos.
+**Realtime:** activado en `avistamientos`.
 
 ### Auth
 
-Correo y contraseña, con la confirmación por correo **desactivada** en el dashboard. El correo por defecto de Supabase tiene un límite muy bajo de envíos por hora y rompería la demo. Decisión mía.
+Correo y contraseña, con la confirmación por correo **desactivada** en el dashboard. El correo por defecto de Supabase tiene un límite muy bajo de envíos por hora y rompería la demo. Decisión de Claude.
 
 ### Páginas
 
-- `index.html`: lista de casos activos, con filtro Mascotas / Personas y enlace a publicar.
-- `publicar.html`: iniciar sesión o registrarse; formulario del caso. El campo de número de denuncia y el aviso de ECU 911 aparecen al elegir "Persona". Sube la foto y redirige al cartel.
-- `caso.html?id=…`: el cartel, con foto, "SE BUSCA", datos, teléfono y QR. En casos de persona muestra también el número de denuncia y ECU 911. Debajo, el formulario "Lo vi aquí" (con "usar mi ubicación"). Para avistamientos:
-  - en mascotas, la lista en vivo es pública;
-  - en personas, solo el dueño ve la lista en vivo; los demás ven "Gracias, la familia fue avisada".
-
-  El dueño ve el botón "Marcar como resuelto". Con `@media print`, solo se imprime el cartel.
-- `js/config.js`: URL del proyecto y clave pública (publishable/anon). Es pública por diseño; la seguridad la da RLS.
+- `index.html`: lista de mascotas buscadas y enlace a publicar.
+- `publicar.html`: iniciar sesión o registrarse; formulario de la mascota. Sube la foto y redirige al cartel.
+- `caso.html?id=…`: el cartel, con foto, "SE BUSCA", datos, teléfono y QR. Debajo, el formulario "Lo vi aquí" (con "usar mi ubicación") y la lista de avistamientos en vivo. El dueño ve el botón "Marcar como resuelto". Con `@media print`, solo se imprime el cartel.
+- `js/config.js`: URL del proyecto y clave publicable. Es pública por diseño; la seguridad la da RLS.
 
 Librerías por CDN: `@supabase/supabase-js@2`, un generador de QR y, como extra, Leaflet.
 
 ### Extras, en orden y solo con el núcleo enviado
 
 1. Botón "Compartir por WhatsApp" (`https://wa.me/?text=…`) con el texto del cartel y el enlace.
-2. Mapa Leaflet + OpenStreetMap con los avistamientos que tienen coordenadas. En personas, solo lo ve el dueño.
-3. Coincidencias: al ver un caso, sugerir otros activos del mismo tipo y zona.
+2. Mapa Leaflet + OpenStreetMap con los avistamientos que tienen coordenadas.
+3. Coincidencias: al ver un caso, sugerir otros activos de la misma zona.
 
 ## Lo que queda a criterio de quien construye
 
