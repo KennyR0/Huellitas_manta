@@ -26,9 +26,14 @@
       <div id="contenido-caso" class="contenido-caso" hidden>
         <nav class="acciones-pagina no-print" aria-label="Acciones del cartel">
           <a class="enlace-volver" href="index.html"><span aria-hidden="true">←</span> Ver otros casos</a>
-          <button class="boton boton--imprimir" id="imprimir-cartel" type="button">
-            <span aria-hidden="true">↗</span> Imprimir cartel
-          </button>
+          <div class="acciones-pagina__botones">
+            <a class="boton boton--whatsapp" id="compartir-whatsapp" href="https://wa.me/" target="_blank" rel="noopener">
+              Compartir en WhatsApp
+            </a>
+            <button class="boton boton--imprimir" id="imprimir-cartel" type="button">
+              <span aria-hidden="true">↗</span> Imprimir cartel
+            </button>
+          </div>
         </nav>
 
         <article id="cartel" class="cartel" aria-labelledby="cartel-titulo">
@@ -113,6 +118,11 @@
             <p>¿Ya apareció? Cierra el caso para que el cartel deje de recibir avisos.</p>
             <button id="marcar-resuelto" class="secundario" type="button">Ya la encontré: marcar como resuelto</button>
           </div>
+        </section>
+
+        <section id="parecidos" class="buscadas parecidos no-print" aria-labelledby="parecidos-titulo" hidden>
+          <h2 id="parecidos-titulo">También se buscan cerca</h2>
+          <ul id="lista-parecidos" class="tarjetas"></ul>
         </section>
       </div>
     </main>

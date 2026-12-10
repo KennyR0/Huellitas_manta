@@ -1316,3 +1316,24 @@ a.boton {
 .avistamientos__o {
   color: var(--tinta-suave);
 }
+
+/* ---------- Compartir y casos parecidos ---------- */
+.acciones-pagina__botones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+a.boton--whatsapp {
+  background: #1f8a4c;
+  border-color: #1f8a4c;
+  color: #fff;
+}
+
+a.boton--whatsapp:hover {
+  background: #186f3d;
+}
+
+.parecidos {
+  margin-block-start: 1.5rem;
+}

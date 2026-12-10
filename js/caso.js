@@ -83,6 +83,13 @@ function renderizarCaso(fila, fotoUrl) {
   }
 
   document.title = `${nombre} | Huellitas Manta`;
+  prepararWhatsApp(nombre, valorTexto(fila.zona));
+}
+
+function prepararWhatsApp(nombre, zona) {
+  const enlaceCaso = `${window.location.origin}${window.location.pathname}?id=${encodeURIComponent(casoId)}`;
+  const texto = `SE BUSCA: ${nombre}${zona ? `, ${zona}` : ""}. Si lo viste, avisa aquí: ${enlaceCaso}`;
+  document.getElementById("compartir-whatsapp").href = `https://wa.me/?text=${encodeURIComponent(texto)}`;
 }
 
 async function generarCodigoQr() {
@@ -153,6 +160,10 @@ async function cargarCaso() {
     estado.hidden = true;
     contenido.hidden = false;
     await generarCodigoQr();
+    // Extra: si falla, el cartel y los avisos siguen funcionando.
+    import("./parecidos.js")
+      .then(({ cargarParecidos }) => cargarParecidos({ supabase, casoId, zona: caso.zona }))
+      .catch(() => {});
     await moduloAvistamientos.iniciarAvistamientos({
       supabase,
       casoId,
