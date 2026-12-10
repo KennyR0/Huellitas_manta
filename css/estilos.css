@@ -1606,3 +1606,116 @@ a.boton--avisar:hover {
   font-weight: 800;
   box-shadow: 0 4px 12px rgb(31 42 36 / 20%);
 }
+
+/* ---------- Mapa: puntos numerados y recorrido ---------- */
+.pin-icono {
+  background: none;
+  border: 0;
+}
+
+.pin {
+  display: grid;
+  place-items: center;
+  inline-size: 100%;
+  block-size: 100%;
+  box-sizing: border-box;
+  border: 3px solid var(--terracota);
+  border-radius: 50%;
+  background: #fff;
+  color: var(--terracota);
+  font: 800 0.75rem/1 system-ui, sans-serif;
+  box-shadow: 0 3px 10px rgb(26 40 35 / 28%);
+}
+
+.pin--ultimo {
+  position: relative;
+  border-color: #fff;
+  background: var(--terracota);
+  color: #fff;
+  font-size: 0.95rem;
+}
+
+.pin--ultimo::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  box-shadow: 0 0 0 0 rgb(196 84 56 / 55%);
+  animation: latido-pin 1.8s infinite;
+}
+
+@keyframes latido-pin {
+  70% { box-shadow: 0 0 0 14px rgb(196 84 56 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(196 84 56 / 0%); }
+}
+
+.pin--tuyo {
+  border-color: #fff;
+  background: var(--bosque);
+  cursor: grab;
+}
+
+.pin--tuyo::before {
+  content: "";
+  inline-size: 0.55rem;
+  block-size: 0.55rem;
+  border-radius: 50%;
+  background: #fff;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pin--ultimo::after { animation: none; }
+}
+
+.mapa .mapa__etiqueta {
+  padding: 0.3rem 0.6rem;
+  border: 0;
+  border-radius: 999px;
+  background: var(--terracota);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgb(26 40 35 / 22%);
+}
+
+.mapa .mapa__etiqueta::before {
+  display: none;
+}
+
+.mapa .mapa__etiqueta--tuyo {
+  background: var(--bosque);
+}
+
+.mapa__popup-num {
+  display: block;
+  color: var(--terracota);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.avistamientos .mapa button.mapa__ver-todo {
+  inline-size: auto;
+  min-block-size: 2.25rem;
+  margin: 0;
+  padding: 0 0.9rem;
+  border: 1px solid #e3dfd5;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--bosque);
+  font: inherit;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 4px 14px rgb(26 40 35 / 16%);
+  cursor: pointer;
+}
+
+.avistamientos .mapa button.mapa__ver-todo:hover {
+  background: #f4f1ea;
+}
+
+/* Teselas menos saturadas: los avisos destacan sobre el mapa. */
+.mapa .leaflet-tile-pane {
+  filter: saturate(0.45) brightness(1.04) contrast(0.95);
+}
