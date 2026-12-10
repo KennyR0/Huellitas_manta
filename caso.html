@@ -27,6 +27,7 @@
         <nav class="acciones-pagina no-print" aria-label="Acciones del cartel">
           <a class="enlace-volver" href="index.html"><span aria-hidden="true">←</span> Ver otros casos</a>
           <div class="acciones-pagina__botones">
+            <a class="boton boton--avisar" href="#avisar">¿La viste? Avisa aquí</a>
             <a class="boton boton--whatsapp" id="compartir-whatsapp" href="https://wa.me/" target="_blank" rel="noopener">
               Compartir en WhatsApp
             </a>
@@ -91,7 +92,7 @@
 
         <section id="avistamientos" class="avistamientos no-print" aria-labelledby="avistamientos-titulo" hidden>
           <form id="form-avistamiento" class="avistamientos__form" novalidate>
-            <h2>¿La viste? Avisa aquí</h2>
+            <h2 id="avisar" tabindex="-1">¿La viste? Avisa aquí</h2>
             <p class="avistamientos__ayuda">No necesitas cuenta. El dueño lo verá al instante.</p>
             <label>¿Dónde la viste?
               <input name="lugar" required maxlength="300" autocomplete="off"
@@ -99,11 +100,21 @@
             </label>
             <div class="avistamientos__ubicacion">
               <button id="usar-ubicacion" class="secundario" type="button">📍 Usar mi ubicación</button>
-              <span class="avistamientos__o">o toca el mapa donde la viste</span>
+              <span class="avistamientos__o">o elige el punto en el mapa</span>
               <span id="ubicacion-estado" role="status"></span>
             </div>
-            <div id="mapa" class="mapa" role="application"
-                 aria-label="Mapa de avistamientos. Toca un punto para marcar dónde viste a la mascota."></div>
+            <section class="mapa__tarjeta" aria-labelledby="mapa-titulo">
+              <header class="mapa__cabecera">
+                <div>
+                  <p class="mapa__region">Manta · Manabí</p>
+                  <h3 id="mapa-titulo">Ubica el avistamiento</h3>
+                </div>
+                <span class="mapa__instruccion">Toca para poner un punto</span>
+              </header>
+              <div id="mapa" class="mapa"
+                   aria-label="Mapa de Manta. Toca un punto para marcar dónde viste a la mascota."></div>
+              <p class="mapa__nota">Puedes mover el mapa para encontrar la zona exacta.</p>
+            </section>
             <p id="msg-avistamiento" class="mensaje" role="status" hidden></p>
             <button id="enviar-avistamiento" type="submit">Avisar que la vi</button>
           </form>
@@ -124,6 +135,10 @@
           <h2 id="parecidos-titulo">También se buscan cerca</h2>
           <ul id="lista-parecidos" class="tarjetas"></ul>
         </section>
+
+        <div id="barra-avisar" class="barra-avisar no-print" hidden>
+          <a class="boton boton--avisar" href="#avisar">¿La viste? Avisa aquí</a>
+        </div>
       </div>
     </main>
 

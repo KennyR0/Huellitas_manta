@@ -2,7 +2,7 @@
 
 **El cartel del poste ahora te avisa.** Mascotas perdidas en Manta, Ecuador.
 
-🔗 https://huellitas-manta.vercel.app/
+🔗 https://huellitasmanta.vercel.app/
 
 En Manta las mascotas perdidas se buscan con carteles en los postes y en grupos de WhatsApp.
 Huellitas Manta convierte ese cartel en uno *vivo*:

@@ -1293,13 +1293,132 @@ a.boton {
 }
 
 /* ---------- Mapa de avistamientos ---------- */
+.mapa__tarjeta {
+  display: grid;
+  gap: 0;
+  overflow: clip;
+  border: 1px solid #d9d7ce;
+  border-radius: 1.1rem;
+  background: #fffefa;
+  box-shadow: 0 12px 30px rgb(31 42 36 / 6%);
+}
+
+.mapa__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.7rem 1rem;
+  padding: 1rem 1.15rem 0.9rem;
+  border-block-end: 1px solid #e6e2d8;
+}
+
+.mapa__region {
+  margin: 0 0 0.2rem;
+  color: var(--terracota);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.mapa__cabecera h3 {
+  margin: 0;
+  color: var(--bosque);
+  font-size: 1.05rem;
+  letter-spacing: -0.025em;
+}
+
+.mapa__instruccion {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2rem;
+  padding: 0.35rem 0.7rem;
+  border: 1px solid #e9d4c9;
+  border-radius: 999px;
+  background: #fff7f2;
+  color: #8c402a;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+
 .mapa {
-  block-size: clamp(280px, 45vh, 420px);
-  border: 1px solid var(--borde);
-  border-radius: 0.9rem;
-  background: #e9e7df;
+  block-size: clamp(300px, 44svh, 430px);
+  border: 0;
+  border-radius: 0;
+  background: #e7e9e1;
   cursor: crosshair;
-  z-index: 0; /* que los controles de Leaflet no tapen la cabecera */
+  isolation: isolate;
+  z-index: 0;
+}
+
+.mapa__nota {
+  margin: 0;
+  padding: 0.7rem 1.15rem 0.85rem;
+  border-block-start: 1px solid #e6e2d8;
+  color: var(--tinta-suave);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+
+.mapa .leaflet-control-zoom {
+  overflow: clip;
+  border: 1px solid rgb(26 40 35 / 13%);
+  border-radius: 0.75rem;
+  box-shadow: 0 4px 16px rgb(26 40 35 / 16%);
+}
+
+.mapa .leaflet-control-zoom a {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 0;
+  background: #fffefa;
+  color: var(--bosque);
+  font-weight: 700;
+}
+
+.mapa .leaflet-control-zoom a + a {
+  border-block-start: 1px solid #e6e2d8;
+}
+
+.mapa .leaflet-control-zoom a:hover {
+  background: #f2efe7;
+  color: var(--terracota);
+}
+
+.mapa .leaflet-control-attribution {
+  margin: 0.5rem;
+  padding: 0.2rem 0.4rem;
+  border-radius: 0.4rem;
+  background: rgb(255 254 250 / 92%);
+  color: #4f5b55;
+  font-size: 0.65rem;
+}
+
+.mapa .leaflet-control-attribution a {
+  color: var(--bosque);
+}
+
+.mapa .leaflet-popup-content-wrapper {
+  border: 1px solid #e3dfd5;
+  border-radius: 0.85rem;
+  box-shadow: 0 8px 26px rgb(26 40 35 / 18%);
+}
+
+.mapa .leaflet-popup-content {
+  margin: 0.8rem 1rem;
+  color: var(--tinta);
+  line-height: 1.45;
+}
+
+.mapa .leaflet-popup-content strong {
+  color: var(--bosque);
+}
+
+.mapa .leaflet-popup-tip {
+  box-shadow: 0 4px 8px rgb(26 40 35 / 10%);
 }
 
 .mapa .leaflet-tooltip {
@@ -1315,6 +1434,22 @@ a.boton {
 
 .avistamientos__o {
   color: var(--tinta-suave);
+}
+
+@media (max-width: 680px) {
+  .mapa__cabecera {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 0.9rem 1rem;
+  }
+
+  .mapa {
+    block-size: clamp(320px, 52svh, 440px);
+  }
+
+  .mapa__nota {
+    padding-inline: 1rem;
+  }
 }
 
 /* ---------- Compartir y casos parecidos ---------- */
@@ -1336,4 +1471,138 @@ a.boton--whatsapp:hover {
 
 .parecidos {
   margin-block-start: 1.5rem;
+}
+
+/* ---------- Mejoras visuales ---------- */
+a.boton--avisar {
+  background: var(--terracota);
+  border-color: var(--terracota);
+  color: #fff;
+}
+
+a.boton--avisar:hover {
+  background: #a8452d;
+}
+
+/* En pantalla la foto no debe empujar el formulario fuera de la vista (al imprimir no cambia). */
+@media screen {
+  .cartel__foto img {
+    max-block-size: 60vh;
+  }
+}
+
+#avisar {
+  scroll-margin-block-start: 1rem;
+}
+
+#avisar:focus {
+  outline: none;
+}
+
+/* Barra fija para avisar, solo en móvil. */
+.barra-avisar {
+  display: none;
+}
+
+@media screen and (max-width: 720px) {
+  .barra-avisar:not([hidden]) {
+    position: fixed;
+    inset-inline: 0;
+    inset-block-end: 0;
+    z-index: 1000;
+    display: block;
+    padding: 0.75rem max(0.75rem, env(safe-area-inset-right, 0px))
+      max(0.75rem, env(safe-area-inset-bottom, 0px)) max(0.75rem, env(safe-area-inset-left, 0px));
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 -8px 24px rgb(31 42 36 / 12%);
+    backdrop-filter: blur(8px);
+  }
+
+  .barra-avisar .boton {
+    display: flex;
+    justify-content: center;
+    inline-size: 100%;
+  }
+
+  .pagina-caso {
+    scroll-padding-block-end: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .pagina-caso .pie-sitio {
+    padding-block-end: calc(5rem + env(safe-area-inset-bottom, 0px));
+  }
+
+  .acciones-pagina .boton--avisar {
+    display: none; /* en móvil ya está la barra fija */
+  }
+}
+
+/* Aviso que llega en vivo: se ilumina un momento. */
+.avistamiento--nuevo {
+  border-radius: 0.6rem;
+  animation: aviso-nuevo 2.5s ease-out;
+}
+
+@keyframes aviso-nuevo {
+  from { background: rgb(196 84 56 / 22%); }
+  to { background: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avistamiento--nuevo {
+    animation: none;
+    background: rgb(196 84 56 / 10%);
+  }
+}
+
+/* Portada: contador y avisos por tarjeta. */
+.portada__accion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.8rem 1.2rem;
+}
+
+.contador {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 0;
+  color: var(--bosque);
+  font-weight: 700;
+}
+
+.contador__punto {
+  inline-size: 0.6rem;
+  block-size: 0.6rem;
+  border-radius: 50%;
+  background: var(--terracota);
+  box-shadow: 0 0 0 0 rgb(196 84 56 / 50%);
+  animation: latido 1.8s infinite;
+}
+
+@keyframes latido {
+  70% { box-shadow: 0 0 0 0.55rem rgb(196 84 56 / 0%); }
+  100% { box-shadow: 0 0 0 0 rgb(196 84 56 / 0%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contador__punto { animation: none; }
+}
+
+.tarjeta {
+  position: relative;
+}
+
+.tarjeta__avisos {
+  position: absolute;
+  inset-block-start: 0.7rem;
+  inset-inline-end: 0.7rem;
+  padding: 0.25rem 0.6rem;
+  border-radius: 999px;
+  background: var(--terracota);
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgb(31 42 36 / 20%);
 }

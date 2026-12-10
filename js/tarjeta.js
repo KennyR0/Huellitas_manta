@@ -26,6 +26,14 @@ export function tarjeta(caso) {
 
   cuerpo.append(nombre, zona, cuando);
   a.append(img, cuerpo);
+
+  const avisos = caso.avistamientos?.[0]?.count ?? 0;
+  if (avisos > 0) {
+    const insignia = document.createElement('span');
+    insignia.className = 'tarjeta__avisos';
+    insignia.textContent = `${avisos} ${avisos === 1 ? 'aviso' : 'avisos'}`;
+    a.append(insignia);
+  }
   li.append(a);
   return li;
 }

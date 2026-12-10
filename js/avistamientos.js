@@ -11,13 +11,13 @@ let alPintar = () => {};
 export function onAvistamiento(fn) { alPintar = fn; }
 
 /** Añade un avistamiento arriba de la lista (sin duplicar). */
-export function pintarAvistamiento(a) {
+export function pintarAvistamiento(a, { nuevo = false } = {}) {
   if (vistos.has(a.id)) return;
   vistos.add(a.id);
   vacio.hidden = true;
 
   const li = document.createElement('li');
-  li.className = 'avistamiento';
+  li.className = nuevo ? 'avistamiento avistamiento--nuevo' : 'avistamiento';
   const lugar = document.createElement('strong');
   lugar.textContent = a.lugar;
   const meta = document.createElement('span');
@@ -43,6 +43,27 @@ export function pintarAvistamiento(a) {
   alPintar(a);
 }
 
+// Si la pestaña está en segundo plano, el título cuenta los avisos nuevos: "(2) Rex | …".
+let sinLeer = 0;
+function avisarEnPestana() {
+  if (!document.hidden) return;
+  sinLeer += 1;
+  document.title = `(${sinLeer}) ${document.title.replace(/^\(\d+\) /, '')}`;
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || !sinLeer) return;
+  sinLeer = 0;
+  document.title = document.title.replace(/^\(\d+\) /, '');
+});
+
+// Barra fija "Avisa aquí" en el móvil, solo mientras el formulario no está a la vista.
+function prepararBarraAvisar() {
+  const barra = $('barra-avisar');
+  const form = $('form-avistamiento');
+  if (!barra || !('IntersectionObserver' in window)) return;
+  new IntersectionObserver(([e]) => { barra.hidden = e.isIntersecting; }).observe(form);
+}
+
 function refrescarTiempos() {
   lista.querySelectorAll('time').forEach((t) => { t.textContent = haceCuanto(t.dateTime); });
 }
@@ -50,6 +71,7 @@ function refrescarTiempos() {
 /** Arranca todo lo de la sección de avistamientos para un caso abierto. */
 export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar }) {
   $('avistamientos').hidden = false;
+  prepararBarraAvisar();
 
   const estadoUbicacion = $('ubicacion-estado');
   let coords = null;
@@ -75,7 +97,10 @@ export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar
     .channel(`avistamientos-${casoId}`)
     .on('postgres_changes',
       { event: 'INSERT', schema: 'public', table: 'avistamientos', filter: `caso_id=eq.${casoId}` },
-      (cambio) => pintarAvistamiento(cambio.new))
+      (cambio) => {
+        pintarAvistamiento(cambio.new, { nuevo: true });
+        avisarEnPestana();
+      })
     .subscribe();
 
   const { data, error } = await supabase
