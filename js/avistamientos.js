@@ -51,6 +51,25 @@ function refrescarTiempos() {
 export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar }) {
   $('avistamientos').hidden = false;
 
+  const estadoUbicacion = $('ubicacion-estado');
+  let coords = null;
+
+  // --- Mapa (si no carga, todo lo demás sigue funcionando) ---
+  let mapa = null;
+  try {
+    const { crearMapa } = await import('./mapa.js');
+    mapa = crearMapa($('mapa'), {
+      alElegirPunto: (lat, lng) => {
+        coords = { lat, lng };
+        estadoUbicacion.textContent = '✓ Punto marcado en el mapa';
+      },
+    });
+    onAvistamiento((a) => mapa.agregar(a));
+  } catch {
+    $('mapa').hidden = true;
+    document.querySelector('.avistamientos__o').hidden = true;
+  }
+
   // --- Lista + tiempo real ---
   supabase
     .channel(`avistamientos-${casoId}`)
@@ -71,10 +90,8 @@ export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar
   // --- Formulario ---
   const form = $('form-avistamiento');
   const msg = $('msg-avistamiento');
-  const estadoUbicacion = $('ubicacion-estado');
   const btnUbicacion = $('usar-ubicacion');
   const btnEnviar = $('enviar-avistamiento');
-  let coords = null;
 
   btnUbicacion.addEventListener('click', () => {
     if (!('geolocation' in navigator)) {
@@ -86,7 +103,8 @@ export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         coords = { lat: pos.coords.latitude, lng: pos.coords.longitude };
-        estadoUbicacion.textContent = `✓ Ubicación agregada (±${Math.round(pos.coords.accuracy)} m)`;
+        mapa?.marcarSeleccion(coords.lat, coords.lng);
+        estadoUbicacion.textContent = `✓ Ubicación agregada (±${Math.round(pos.coords.accuracy)} m). Puedes ajustarla tocando el mapa.`;
         btnUbicacion.disabled = false;
       },
       () => {
@@ -121,6 +139,7 @@ export async function iniciarAvistamientos({ supabase, casoId, esDueno, alCerrar
     }
     form.reset();
     coords = null;
+    mapa?.quitarSeleccion(); // el aviso real llega por Realtime y queda pintado
     estadoUbicacion.textContent = '';
     mostrarMensaje(msg, '¡Gracias! Avisamos a quien publicó el caso.', 'ok');
   });

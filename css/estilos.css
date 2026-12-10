@@ -1291,3 +1291,28 @@ a.boton {
     font-size: 0.85rem;
   }
 }
+
+/* ---------- Mapa de avistamientos ---------- */
+.mapa {
+  block-size: clamp(280px, 45vh, 420px);
+  border: 1px solid var(--borde);
+  border-radius: 0.9rem;
+  background: #e9e7df;
+  cursor: crosshair;
+  z-index: 0; /* que los controles de Leaflet no tapen la cabecera */
+}
+
+.mapa .leaflet-tooltip {
+  border: 0;
+  background: var(--bosque);
+  color: #fff;
+  font-weight: 700;
+}
+
+.mapa .leaflet-tooltip-top::before {
+  border-top-color: var(--bosque);
+}
+
+.avistamientos__o {
+  color: var(--tinta-suave);
+}
